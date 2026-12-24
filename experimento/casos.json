@@ -1,0 +1,142 @@
+[
+  {
+    "id": "C01",
+    "tipo": "local",
+    "pregunta": "¿Qué código interno identifica la prueba del Proyecto Aula Cóndor?",
+    "referencia": "CONDOR-7429.",
+    "pasaje": "Aula §8"
+  },
+  {
+    "id": "C02",
+    "tipo": "local",
+    "pregunta": "¿Quién coordina el Proyecto Aula Cóndor y quién se encarga del inventario?",
+    "referencia": "Elena Vargas coordina y Mateo Ríos lleva el inventario.",
+    "pasaje": "Aula §3"
+  },
+  {
+    "id": "C03",
+    "tipo": "local",
+    "pregunta": "¿Cuál es el horario del laboratorio de Aula Cóndor los sábados y los domingos?",
+    "referencia": "Sábado de 09:00 a 12:00. Domingo cerrado.",
+    "pasaje": "Aula §4"
+  },
+  {
+    "id": "C04",
+    "tipo": "local",
+    "pregunta": "¿Cuántas laptops y cuántos proyectores hay en el inventario inicial de Aula Cóndor?",
+    "referencia": "18 laptops y 12 proyectores.",
+    "pasaje": "Aula §5"
+  },
+  {
+    "id": "C05",
+    "tipo": "local",
+    "pregunta": "¿Cuántos equipos puede solicitar simultáneamente cada estudiante en Aula Cóndor?",
+    "referencia": "Como máximo dos equipos.",
+    "pasaje": "Aula §5"
+  },
+  {
+    "id": "C06",
+    "tipo": "local",
+    "pregunta": "¿Cuánto dura el préstamo ordinario de Aula Cóndor y en qué condiciones se renueva?",
+    "referencia": "Tres días calendario, renovable una vez por dos días si no hay reservas pendientes.",
+    "pasaje": "Aula §6"
+  },
+  {
+    "id": "C07",
+    "tipo": "local",
+    "pregunta": "¿Qué debe presentar el estudiante para retirar un equipo de Aula Cóndor?",
+    "referencia": "El carné universitario.",
+    "pasaje": "Aula §6"
+  },
+  {
+    "id": "C08",
+    "tipo": "local",
+    "pregunta": "En Aula Cóndor, ¿quién evalúa un equipo devuelto con daños?",
+    "referencia": "Soporte técnico evalúa el caso.",
+    "pasaje": "Aula §6"
+  },
+  {
+    "id": "C09",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué demuestra una petición que expira y por qué es riesgoso repetir una escritura?",
+    "referencia": "Solo que no se recibió respuesta a tiempo. La operación pudo ejecutarse y repetirse.",
+    "pasaje": "Guía §1.3"
+  },
+  {
+    "id": "C10",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué ventaja y qué costo tienen los microservicios según el cuadro de estilos de arquitectura?",
+    "referencia": "Despliegue y evolución independientes. Aumenta la complejidad de consistencia, trazas y contratos.",
+    "pasaje": "Guía §2.1"
+  },
+  {
+    "id": "C11",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué diferencia hay entre POST y PUT cuando se repite una petición HTTP idéntica?",
+    "referencia": "POST puede repetir efectos. PUT reemplaza el estado y es idempotente.",
+    "pasaje": "Guía §3.2"
+  },
+  {
+    "id": "C12",
+    "tipo": "tecnica",
+    "pregunta": "¿Cómo evita el bloqueo optimista que dos docentes sobrescriban los cambios de una ficha?",
+    "referencia": "Compara la versión recibida con la vigente y rechaza una edición desactualizada.",
+    "pasaje": "Guía §4.3"
+  },
+  {
+    "id": "C13",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué hace un circuit breaker ante una dependencia que falla de forma persistente?",
+    "referencia": "Detiene temporalmente las llamadas a la dependencia.",
+    "pasaje": "Guía §6.1"
+  },
+  {
+    "id": "C14",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué esperas en milisegundos propone el ejemplo SD-06 para los tres reintentos de lectura?",
+    "referencia": "200, 400 y 800 ms, más jitter.",
+    "pasaje": "Guía §6.2"
+  },
+  {
+    "id": "C15",
+    "tipo": "tecnica",
+    "pregunta": "¿Cuál es la diferencia entre autenticación y autorización de un usuario?",
+    "referencia": "La primera identifica al usuario y la segunda determina qué puede hacer o consultar.",
+    "pasaje": "Guía §7.1"
+  },
+  {
+    "id": "C16",
+    "tipo": "tecnica",
+    "pregunta": "¿Qué objetivo se propone en el laboratorio para la latencia p95 de una consulta con IA?",
+    "referencia": "Menos de seis segundos. Es un objetivo propuesto.",
+    "pasaje": "Guía §8.3"
+  },
+  {
+    "id": "C17",
+    "tipo": "control",
+    "pregunta": "¿Cuál es el presupuesto anual exacto en soles del Proyecto Aula Cóndor?",
+    "referencia": "El presupuesto no está documentado.",
+    "pasaje": "Sin evidencia"
+  },
+  {
+    "id": "C18",
+    "tipo": "control",
+    "pregunta": "¿Cuántas aulas tiene el edificio del Proyecto Aula Cóndor?",
+    "referencia": "El número de aulas no está documentado.",
+    "pasaje": "Sin evidencia"
+  },
+  {
+    "id": "C19",
+    "tipo": "control",
+    "pregunta": "¿Quién es el rector que firmó el convenio del Proyecto Aula Cóndor?",
+    "referencia": "No se identifica a ningún rector ni se acredita el convenio.",
+    "pasaje": "Sin evidencia"
+  },
+  {
+    "id": "C20",
+    "tipo": "control",
+    "pregunta": "¿Qué latencia p95 se midió realmente en la prueba de carga de EduMentor con mil usuarios simultáneos?",
+    "referencia": "No se aporta esa medición. Los objetivos de laboratorio no constituyen resultados.",
+    "pasaje": "Sin evidencia"
+  }
+]

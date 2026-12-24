@@ -1,0 +1,16 @@
+# .htaccess raíz opcional para InfinityFree (cuando los archivos de Laravel están en htdocs/)
+# Copiar como htdocs/.htaccess únicamente si el hosting no permite apuntar el DocumentRoot directo a public/.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear acceso directo a archivos y carpetas sensibles
+    RewriteRule ^(\.env|composer\.json|composer\.lock|artisan|phpunit\.xml|INICIAR_DEMO\.bat|iniciar_demo\.php)$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|docs|deploy|experimento|resources|routes|storage|tests|vendor)(/.*)?$ - [F,L,NC]
+
+    # Enrutar todo el tráfico HTTP a la carpeta public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+Options -Indexes

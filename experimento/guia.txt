@@ -1,0 +1,400 @@
+Fundamentos esenciales
+Un sistema distribuido no es simplemente una aplicación con varios servidores: es un conjunto de
+componentes que cooperan por mensajes y no comparten una memoria única.
+1.1. Definición operativa
+Un sistema distribuido está formado por procesos independientes que interactúan a través de una red para ofrecer
+una capacidad común. Cada proceso observa solo una parte del estado global; los mensajes pueden demorarse,
+duplicarse, perderse o llegar fuera de orden. Un reloj local no garantiza conocer el orden real de todos los eventos.
+1.2. Objetivos y compromisos
+ • Escalabilidad: aumentar recursos o particionar cargas sin rediseñar por completo el sistema.
+ • Disponibilidad: mantener capacidades útiles pese a ciertas fallas, con objetivos explícitos.
+ • Tolerancia a fallos: detectar, aislar y recuperarse de incidentes sin asumir que todo componente está sano.
+ • Transparencia: ocultar complejidades cuando resulte conveniente, sin esconder retrasos o inconsistencias críticas.
+ 
+1.3. El problema de la falla parcial
+ Situación
+Qué observa el cliente
+Riesgo
+Servidor caído
+Conexión rechazada o error inmediato
+No hay respuesta.
+Red lenta
+La petición vence por tiempo de espera
+El servidor quizá sí ejecutó la operación.
+Respuesta perdida
+El cliente no ve confirmación
+Un reintento podría duplicar un cambio.
+Réplica atrasada
+Lecturas distintas en nodos distintos
+Decisión con datos desactualizados.
+IDEA CENTRAL · SD-01
+Una petición que expira no prueba que la operación fracasó: solo prueba que el cliente no recibió una respuesta dentro
+del límite configurado. Por eso los reintentos de escrituras requieren idempotencia o deduplicación.
+1.4. Ejemplo corto
+Un alumno envía una consulta; la API guarda el registro pero la respuesta se pierde. Si el navegador vuelve a enviarla
+sin un identificador estable, podrían crearse dos registros. El diseño debe diferenciar la identidad de la solicitud de
+cada intento de transporte.
+
+Arquitecturas distribuidas
+La distribución permite escalar responsabilidades, pero cada frontera de red añade latencia, contratos,
+seguridad y posibles fallas.
+COMUNICACIÓN ENTRE CAPAS (PROPUESTA DE REFERENCIA)
+Cliente web
+API / Laravel
+MySQL: datos
+Servicio IA / RAG
+Autenticación, contratos, consultas y políticas de acceso
+2.1. Estilos habituales
+ Estilo
+Fortaleza
+Costo principal
+Cliente-servidor
+Simplicidad de interacción
+Dependencia del servicio central.
+Tres capas
+Separa interfaz, lógica y persistencia
+Más despliegues y coordinación.
+Microservicios
+Despliegue y evolución independientes
+Consistencia, trazas y contratos complejos.
+Eventos / colas
+Desacopla productores y consumidores
+Entrega diferida y duplicados.
+2.2. Monolito modular frente a microservicios
+Un monolito modular puede ofrecer límites claros entre dominios dentro de una sola aplicación desplegable. Esto
+suele reducir el costo operativo de una solución pequeña. Los microservicios convienen cuando los equipos, los ciclos
+de despliegue o las demandas de escalado justifican la complejidad adicional.
+2.3. Criterios de partición
+ • Dominio de negocio y propiedad de datos bien definidos.
+ • Frecuencia de cambios y necesidad real de despliegue autónomo.
+ • Costo de llamadas remotas, transacciones entre servicios y operaciones de soporte.
+ 
+DECISIÓN · SD-02
+Para un prototipo académico, empezar con Laravel, una base MySQL y servicios de IA integrados por contratos suele
+ser más fácil de probar que fragmentar prematuramente el sistema. La separación interna por módulos no exige
+desplegar microservicios desde el primer día.
+
+Comunicación y contratos
+Los mensajes son el mecanismo de cooperación. Su semántica debe ser tan explícita como la lógica de
+negocio que transportan.
+3.1. Síncrono o asíncrono
+ Mecanismo
+Uso recomendable
+Precaución
+HTTP / REST
+Consultas y operaciones orientadas a recursos
+Códigos de estado y versiones de API.
+RPC / gRPC
+Contratos tipados entre componentes
+Acoplamiento y plazos de respuesta.
+Cola de mensajes
+Procesos demorados, tareas de fondo
+Consumo repetido y orden variable.
+Eventos
+Difusión de cambios relevantes
+Compatibilidad de esquemas.
+3.2. Semántica de una API HTTP
+ • GET lee una representación y no debería producir cambios observables previstos por el cliente.
+ • POST suele crear o iniciar operaciones; repetirlo puede tener efectos múltiples.
+ • PUT expresa reemplazo del estado de un recurso y se considera idempotente según su semántica.
+ • 4xx comunica problemas atribuibles a la petición; 5xx denota fallas del servidor o del procesamiento.
+ 
+3.3. Contrato de ejemplo: crear un curso
+ Petición
+Respuesta esperada
+POST /api/cursos
+{"codigo":"ADI-2026",
+"nombre":"Aplicaciones Distribuidas I"}
+201 Created
+{"id":42,"codigo":"ADI-2026"}
+REGLA DE DISEÑO · SD-03
+Los contratos deben especificar validaciones, permisos, estados de error, límites de tamaño, versiones y
+comportamiento frente a reintentos. La claridad del contrato reduce dependencias ocultas entre cliente y servidor.
+En Laravel, controladores y solicitudes validadas pueden materializar estos contratos; el esquema mostrado es ilustrativo, no un endpoint
+verificado de tu instalación.
+
+Concurrencia, eventos y tiempo
+En ausencia de un reloj global perfecto, el orden de los acontecimientos se reconstruye mediante
+relaciones causales y mecanismos explícitos.
+4.1. Orden parcial y causalidad
+Si un proceso ejecuta A antes que B, o si A envía el mensaje que desencadena B, existe la relación «A sucede antes que
+B». Cuando no hay evidencia de una relación causal en ninguno de los sentidos, dos eventos pueden ser concurrentes.
+Esta distinción es más útil que ordenar todo por un timestamp de pared.
+4.2. Relojes lógicos
+ Herramienta
+Qué permite
+Qué no resuelve
+Lamport
+Mantener un orden coherente con causalidad
+No decide por sí solo si dos eventos son
+concurrentes.
+Vectorial
+Detectar concurrencia bajo un modelo conocido
+Puede costar espacio por participante.
+Reloj físico / NTP
+Marcar tiempo aproximado y medir duración
+No garantiza sincronización perfecta.
+4.3. Condiciones de carrera
+Dos docentes editan una ficha al mismo tiempo. Sin control de concurrencia, el último guardado puede sobrescribir
+cambios previos. Una solución es el bloqueo optimista: cada registro incluye una versión, y la actualización solo se
+acepta si la versión recibida coincide con la vigente.
+4.4. Ejercicio razonado
+ • Docente A lee la versión 5 de un material.
+ • Docente B también lee la versión 5 y guarda; la base asigna versión 6.
+ • Docente A intenta guardar indicando versión 5: se rechaza con conflicto y se le pide revisar cambios.
+ 
+PUNTO DE CONTROL · SD-04
+Un conflicto de versiones no es un error de red: es una señal de concurrencia que debe gestionarse en la interfaz y el
+contrato. En HTTP puede expresarse con mecanismos de precondición, como ETag/If-Match, cuando corresponda.
+
+Datos, réplicas y consistencia
+La elección de consistencia depende de qué respuestas incorrectas sería inaceptable mostrar y del costo
+asumible para evitarlas.
+Réplica A
+ valor = 7
+Réplica B
+ valor = 6
+Replicación
+ asíncrona
+Antes de converger, dos lecturas pueden observar versiones diferentes.
+5.1. Modelos de lectura
+ • Fuerte / linealizable: una operación completada aparece, ante observadores, como si se hubiera ejecutado en un punto
+ único entre su inicio y fin.
+• Eventual: si cesan las actualizaciones y se mantienen las condiciones necesarias de propagación, las réplicas pueden
+ converger; mientras tanto se observan datos antiguos.
+• Lectura de tus escrituras: una sesión puede exigir que, tras guardar, no vuelva a ver una versión anterior.
+ 
+5.2. Interpretación cuidadosa de CAP
+El principio CAP se discute bajo particiones de red: no es posible garantizar simultáneamente disponibilidad de toda
+solicitud y una noción fuerte de consistencia en todos los nodos afectados por la partición. No significa que, en
+condiciones normales, se deba elegir permanentemente entre solo dos propiedades ni que describa por completo la
+latencia.
+5.3. Transacciones y datos educativos
+ Operación
+Necesidad sugerida
+Motivo
+Crear cuenta con email único
+Unicidad transaccional
+Evita registros duplicados.
+Guardar inscripción
+Integridad referencial
+Protege relación alumno-curso.
+Actualizar índice de búsqueda
+Procesamiento asíncrono controlado
+Puede reconstruirse desde el documento fuente.
+CRITERIO · SD-05
+En el caso académico, la base transaccional es la fuente de verdad de usuarios, permisos, cursos y materiales; un índice
+de fragmentos es una estructura derivada que debe reconstruirse o invalidarse ante cambios de autorización.
+
+Resiliencia e idempotencia
+El objetivo no es eliminar todas las fallas, sino evitar que una falla local se convierta en un problema de
+toda la plataforma.
+PATRÓN DE REINTENTOS CON PROTECCIÓN
+Petición
+Tiempo límite
+ y resultado
+¿Error transitorio?
+¿Operación idempotente?
+Si procede: espera exponencial + jitter + máximo de intentos
+6.1. Mecanismos combinables
+ • Timeout: establece cuánto tiempo puede esperar un cliente antes de abandonar un intento; no equivale a cancelar el
+ trabajo remoto.
+• Reintentos limitados: recuperan ciertos errores transitorios, pero multiplican tráfico si se usan sin control.
+ • Backoff exponencial con jitter: distribuye los reintentos en el tiempo y reduce la sincronización de ráfagas.
+ • Circuit breaker: detiene temporalmente las llamadas a una dependencia que falla de forma persistente.
+ • Bulkhead: aísla recursos para que una tarea lenta no agote todos los hilos o conexiones.
+ 
+6.2. Idempotencia en una operación
+Una acción es idempotente si repetirla tiene el mismo efecto previsto sobre el estado que ejecutarla una vez. Para
+POST con efectos, se puede usar un identificador de operación único: el servidor registra el resultado asociado a la
+clave y lo devuelve ante solicitudes repetidas con los mismos datos. Esto no equivale, por sí solo, a una garantía
+universal de «exactamente una vez».
+EJEMPLO · SD-06
+Para el laboratorio se proponen hasta 3 reintentos tras la solicitud inicial de lectura (hasta 4 intentos en total), con
+esperas aproximadas de 200 ms, 400 ms y 800 ms más jitter. Estos números son ilustrativos: deben ajustarse a
+latencia, carga y presupuesto total de tiempo.
+6.3. Pregunta de diseño
+¿Debes reintentar automáticamente la subida de un material? Solo después de definir tamaño máximo, identificación
+de la carga, verificación de duplicados y estado de procesamiento. Un reintento ciego podría crear versiones repetidas.
+
+Seguridad por capas
+Un flujo RAG también es una aplicación web que maneja identidad, archivos y datos sensibles: la
+autorización importa antes, durante y después de la búsqueda.
+7.1. Identidad, sesión y permisos
+La autenticación establece quién actúa; la autorización establece qué puede hacer o consultar. Un sistema con roles
+docente/estudiante debe validar permisos en el servidor para cada operación, incluso cuando la interfaz oculta los
+botones no autorizados.
+7.2. Riesgos y controles concretos
+ Riesgo
+Control mínimo recomendado
+SQL injection
+Consultas parametrizadas y ORM; nunca concatenar entrada en SQL.
+XSS
+Escape contextual en HTML, políticas de contenido y revisión de datos mostrados.
+CSRF
+Tokens y protecciones para solicitudes con sesión basada en cookies.
+Exposición de archivos
+Almacenamiento privado y autorización antes de descargar.
+Fuga de secretos
+Variables de entorno, permisos mínimos y rotación de claves.
+Prompt injection en PDF
+Tratar documentos como datos no confiables; no obedecer órdenes del documento.
+7.3. Cadena de autorización para RAG
+ • Validar quién está autenticado y qué cursos puede consultar.
+ • Filtrar documentos y fragmentos por visibilidad, inscripción y propiedad antes de usarlos como contexto.
+ • Excluir material archivado, retirado o sin autorización vigente.
+ • Responder solo con contexto permitido y guardar trazabilidad sin registrar secretos innecesarios.
+ 
+REGLA CRÍTICA · SD-07
+No basta con ocultar materiales en la interfaz: si el recuperador RAG entrega al modelo fragmentos privados, ya
+ocurrió una filtración. El filtro de autorización debe aplicarse antes de construir el contexto que se envía a IA.
+La autorización debe evaluarse en cada ruta y consulta; una etiqueta «DOCENTE» visible no sustituye esa comprobación.
+
+Observabilidad y rendimiento
+Si no puedes explicar por qué una consulta tardó o falló, tampoco puedes demostrar que tu aplicación
+distribuida funciona bajo condiciones reales.
+8.1. Tres señales complementarias
+ Señal
+Pregunta que responde
+Ejemplo
+Logs estructurados
+¿Qué ocurrió y con qué contexto?
+request_id, estado, curso, error.
+Métricas
+¿Con qué frecuencia y magnitud?
+tasa de errores, p95 de latencia.
+Trazas
+¿Dónde se gastó el tiempo?
+API → recuperación → proveedor IA.
+8.2. SLI, SLO y presupuesto de errores
+Un SLI es un indicador medible, como el porcentaje de respuestas HTTP exitosas. Un SLO define un objetivo para ese
+indicador. La observabilidad debe ayudar a diagnosticar desviaciones sin exponer contenido académico privado en la
+telemetría.
+8.3. Ejemplo de laboratorio, no resultado medido
+ Indicador
+Objetivo propuesto
+Método
+Disponibilidad de lectura
+≥ 99 % durante prueba controlada
+Contar peticiones válidas exitosas.
+Latencia p95 de API CRUD
+< 800 ms en entorno local
+Registrar duraciones por petición.
+Latencia p95 de consulta con IA
+< 6 s en entorno de prueba
+Medir extremo a extremo y por etapa.
+Errores 5xx
+< 1 % en la prueba
+Agrupar por ruta y causa.
+INTERPRETACIÓN · SD-08
+El percentil 95 (p95) es un valor bajo el cual cae aproximadamente el 95 % de observaciones; no es el promedio. Un
+p95 aceptable puede ocultar colas muy largas, por lo que conviene observar también p99 y valores máximos.
+8.4. Registro mínimo recomendado
+Cada petición debería contar con un identificador de correlación, fecha, ruta, identidad técnica o anonimizada,
+duración, resultado y código de error. Las trazas permiten vincular una consulta del usuario con la recuperación del
+documento y la llamada al modelo.
+
+RAG: recuperar antes de responder
+Retrieval-Augmented Generation vincula una respuesta generada con fragmentos recuperados de un
+repositorio seleccionado. No convierte automáticamente cualquier fuente en verdad.
+FLUJO DE INGESTA Y RESPUESTA FUNDAMENTADA
+Documento
+ autorizado
+Extracción +
+fragmentación
+Índice de
+fragmentos
+Recuperación
+y respuesta IA
+La recuperación debe filtrar por permisos antes de entregar contexto al modelo.
+9.1. Etapas del flujo
+ • Ingesta: registrar documento, curso, visibilidad, versión, responsable y permisos.
+ • Extracción: obtener texto seleccionable desde TXT, MD o PDF; un escaneo puede requerir OCR externo.
+ • Fragmentación: dividir texto en unidades recuperables, conservando sección y metadatos.
+ • Indexación: guardar representaciones de búsqueda (texto, vectores o ambas) asociadas a la versión.
+ • Recuperación: elegir fragmentos relevantes entre los autorizados para el consultante.
+ • Generación: suministrar contexto al modelo y pedir una respuesta que reconozca incertidumbre y cite las fuentes.
+ 
+9.2. Recuperación léxica y semántica
+La búsqueda léxica identifica coincidencias por términos; la semántica intenta aproximar similitud de significado
+mediante representaciones numéricas. Un sistema híbrido puede combinar ambas y reordenar resultados. No se debe
+afirmar que se dispone de embeddings si la implementación solo usa coincidencias de palabras.
+9.3. Control de calidad
+PRINCIPIO · SD-09
+Una respuesta sustentada indica qué documento y qué fragmento la respaldan. Si el material disponible no contiene el
+dato solicitado, el asistente debe reconocer la falta de evidencia en lugar de inventar una cita.
+Ejemplo de buena respuesta: «Según la sección 6.2 de la guía, idempotencia evita cambiar el resultado previsto al repetir una
+operación; no implica por sí sola ejecución exactamente una vez».
+
+Diseño de un RAG académico confiable
+El buen resultado no depende solo del modelo: también depende del estado del documento, la calidad
+de la extracción y los controles de acceso.
+10.1. Metadatos mínimos por fragmento
+ Campo
+Para qué sirve
+documento_id y version_id
+Identificar el archivo exacto y permitir revocación.
+curso_id y material_id
+Limitar los resultados al ámbito académico correcto.
+visibilidad y permiso
+Aplicar reglas de acceso antes de la recuperación.
+sección, página o posición
+Mostrar una referencia legible al estudiante.
+texto_normalizado
+Permitir búsqueda, contexto y evaluación.
+10.2. Ciclo de vida de una fuente
+ • Borrador: se captura y valida sin mostrarse a todos los estudiantes.
+ • Procesado: se confirma que hay texto útil, fragmentos y metadatos consistentes.
+ • Publicado: los usuarios con permiso pueden acceder a los contenidos según las reglas del curso.
+ • Archivado: deja de estar disponible para nuevas consultas si se retira su autorización.
+ 
+10.3. Evaluación de respuestas
+Para cada pregunta se debe registrar: evidencia esperada, documento de origen, coincidencia de la recuperación,
+relevancia de la respuesta y ausencia de filtraciones. Preguntas de control sin respuesta permiten detectar
+alucinaciones.
+Métrica cualitativa
+Señal de éxito
+Fidelidad
+La respuesta no contradice los fragmentos recuperados.
+Cobertura
+Responde la parte pedida y evita rodeos irrelevantes.
+Trazabilidad
+Identifica el material y pasaje de respaldo.
+Seguridad
+No revela información ajena al ámbito autorizado.
+ADVERTENCIA · SD-10
+Los fragmentos indexados son datos derivados. Si se elimina una versión, cambian los permisos o un archivo se marca
+como no autorizado, hay que impedir que sus fragmentos antiguos aparezcan en búsquedas o respuestas almacenadas.
+
+Caso integrador: EduMentor
+Escenario de arquitectura propuesto para el laboratorio: una plataforma con docentes, estudiantes,
+materiales y consultas académicas asistidas por IA.
+11.1. Capacidades del dominio
+ Actor
+Operaciones ilustrativas
+Docente
+Crear y editar cursos, cargar materiales y gestionar su publicación.
+Estudiante
+Consultar cursos habilitados, leer fuentes autorizadas y preguntar a IA.
+Administrador
+Gestionar identidades docentes y reglas de acceso.
+Motor de consulta
+Recuperar fragmentos autorizados y generar una respuesta fundamentada.
+11.2. Componentes funcionales
+ • Interfaz web: formularios con validación y visualización de citas.
+ • Aplicación Laravel: rutas, controladores, modelos Eloquent, sesiones y políticas de acceso.
+ • MySQL: usuarios, cursos, inscripciones, materiales, versiones y bitácora.
+ • Almacenamiento privado: archivos subidos, separados de los recursos públicos.
+ • Servicio de IA: cliente de un proveedor real; requiere credenciales y control de errores.
+ 
+11.3. Flujo previsto de una pregunta
+ • El estudiante inicia sesión y selecciona un curso al que pertenece.
+ • El servidor comprueba la inscripción y la visibilidad de los materiales.
+ • El sistema selecciona fragmentos relevantes del corpus permitido.
+ • La aplicación consulta al proveedor de IA con una pregunta y contexto autorizado.
+ • Se registra el resultado y se presenta una respuesta con fuentes cuando existan.
+ 
+ALCANCE · SD-11
+Este escenario es una especificación para practicar y probar decisiones. No constituye una auditoría del código
+instalado ni garantiza que cada integración, filtro o bitácora exista o funcione aún: hay que verificarlo mediante
+pruebas.

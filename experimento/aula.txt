@@ -1,0 +1,42 @@
+DOCUMENTO DE PRUEBA PARA EDUMENTOR RAG
+Título: Proyecto Aula Cóndor - Guía de operaciones
+Versión: 1.0
+Fecha: 30 de noviembre de 2026
+
+1. DESCRIPCIÓN
+El Proyecto Aula Cóndor es un caso ficticio creado exclusivamente para comprobar si un asistente RAG responde usando el contenido de un documento cargado. No describe una institución real.
+
+2. OBJETIVO
+El objetivo del proyecto es organizar préstamos de equipos para estudiantes de un laboratorio de informática.
+
+3. RESPONSABLES
+La coordinadora del proyecto es Elena Vargas.
+El encargado del inventario es Mateo Ríos.
+La persona de soporte técnico es Lucía Peña.
+
+4. HORARIOS
+El laboratorio atiende de lunes a viernes, de 08:30 a 17:30.
+Los sábados atiende de 09:00 a 12:00.
+Los domingos permanece cerrado.
+
+5. EQUIPOS DISPONIBLES
+El inventario inicial incluye 18 laptops, 12 proyectores y 25 audífonos.
+Cada estudiante puede solicitar como máximo 2 equipos simultáneamente.
+
+6. REGLAS DE PRÉSTAMO
+Un préstamo ordinario dura 3 días calendario.
+La renovación se permite una sola vez por 2 días adicionales, siempre que no existan reservas pendientes.
+Para retirar un equipo, el estudiante debe presentar su carné universitario.
+Si un equipo se devuelve con daños, el caso se registra y lo evalúa soporte técnico.
+
+7. PROCEDIMIENTO
+Paso 1: El estudiante registra su solicitud.
+Paso 2: El encargado verifica disponibilidad.
+Paso 3: La coordinadora aprueba o rechaza la solicitud.
+Paso 4: El estudiante presenta su carné y recoge el equipo.
+Paso 5: Al devolverlo, inventario registra su estado.
+
+8. DATO DE CONTROL PARA LA PRUEBA RAG
+El código interno de esta prueba es CONDOR-7429.
+La frase de validación es «La brújula azul apunta al laboratorio».
+Estos datos no son contraseñas ni credenciales; solo sirven para verificar que el asistente consultó el documento.
