@@ -1,0 +1,15 @@
+.seguimiento { overflow-wrap: anywhere; }
+.seguimiento .version-row strong, .seguimiento .stat-card p { font-size: 12px; color: #40536a; }
+.seguimiento .version-row > div > span { margin-top: 5px; font-size: 13px; color: #455971; }
+.seguimiento .version-row b { min-width: 2ch; text-align: end; font-variant-numeric: tabular-nums; }
+.seguimiento progress { width: 38%; height: 13px; accent-color: var(--mint); }
+.seguimiento .toolbar, .seguimiento .section-heading { flex-wrap: wrap; }
+.seguimiento .toolbar .btn { white-space: normal; }
+.seguimiento summary { cursor: pointer; }
+.seguimiento .muted, .seguimiento .page-heading p { color: #596b81; }
+.seguimiento [id] { scroll-margin-top: 18px; }
+@media (max-width: 470px) {
+    .seguimiento .panel-card { padding: 18px; }
+    .seguimiento .version-row:has(.pill) { align-items: start; flex-direction: column; }
+    .seguimiento .toolbar .btn { flex: 1 1 105px; padding: 9px 6px; }
+}

@@ -1,0 +1,15 @@
+@extends('layouts.app')
+@section('title',$material->exists?'Editar material':'Nuevo material')
+@section('content')
+<a class="back-link" href="{{route('materiales.index')}}">← Volver a materiales</a>
+<div class="page-heading"><div><h1>{{$material->exists?'Editar material':'Nuevo material'}}</h1><p>Registra los metadatos antes de cargar el documento.</p></div></div>
+<div class="form-shell"><div class="panel-card"><form method="POST" action="{{$material->exists?route('materiales.update',$material):route('materiales.store')}}">@csrf @if($material->exists)@method('PUT')@endif
+<div class="form-header"><span class="section-mark">▧</span><div><strong>Ficha del material</strong><p>Los documentos se almacenan por separado en ubicación privada.</p></div></div>
+<label for="curso_id">Curso asociado *</label><select class="field" name="curso_id" id="curso_id" required><option value="">Selecciona un curso</option>@foreach($cursos as $c)<option value="{{$c->id}}" @selected(old('curso_id',$material->curso_id)==$c->id)>{{$c->nombre}}</option>@endforeach</select>
+<label for="titulo">Título *</label><input class="field" name="titulo" id="titulo" value="{{old('titulo',$material->titulo)}}" required maxlength="200" placeholder="Ej. Fundamentos de sistemas distribuidos">
+<div class="form-grid two"><div><label for="tipo">Tipo *</label><select name="tipo" id="tipo" class="field">@foreach(['separata','diapositivas','apuntes','guia','articulo','reglamento','otro'] as $tipo)<option value="{{$tipo}}" @selected(old('tipo',$material->tipo??'guia')===$tipo)>{{ucfirst($tipo)}}</option>@endforeach</select></div><div><label for="estado">Visibilidad *</label><select name="estado" id="estado" class="field">@foreach(['borrador','publicado','archivado'] as $estado)<option value="{{$estado}}" @selected(old('estado',$material->estado??'borrador')===$estado)>{{ucfirst($estado)}}</option>@endforeach</select></div></div>
+<div class="form-grid two"><div><label for="unidad">Unidad</label><input name="unidad" id="unidad" class="field" value="{{old('unidad',$material->unidad)}}" maxlength="100" placeholder="Unidad III"></div><div><label for="tema">Tema</label><input name="tema" id="tema" class="field" value="{{old('tema',$material->tema)}}" maxlength="150" placeholder="Arquitectura de microservicios"></div></div>
+<label for="descripcion">Descripción</label><textarea name="descripcion" id="descripcion" rows="4" class="field">{{old('descripcion',$material->descripcion)}}</textarea>
+<div class="form-actions"><a class="btn btn-outline" href="{{route('materiales.index')}}">Cancelar</a><button class="btn btn-primary">{{$material->exists?'Guardar cambios':'Crear material'}} ↗</button></div></form></div>
+<aside class="help-card"><span class="help-art">▧</span><h3>Publicación responsable</h3><p>Usa únicamente recursos académicos con autorización. Publica el material cuando esté listo para los estudiantes.</p><div class="help-tip">Los documentos reales se cargan después de crear la ficha.</div></aside></div>
+@endsection

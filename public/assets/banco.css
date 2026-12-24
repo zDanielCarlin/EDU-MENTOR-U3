@@ -1,0 +1,26 @@
+.banco { overflow-wrap: anywhere; }
+.banco .page-heading, .banco .toolbar { flex-wrap: wrap; }
+.banco .page-heading .btn { margin-top: 0; }
+.banco .page-heading p, .banco .list-main small, .banco label small { color: #53657b; }
+.banco .toolbar .field { width: auto; min-height: 40px; padding: 9px 12px; }
+.banco .search-wrap { min-width: 180px; }
+.banco .search-wrap:focus-within { outline: 2px solid var(--mint); }
+.banco .list-row { padding: 21px 24px; align-items: flex-start; }
+.banco .list-main h3 { margin: 9px 0 5px; font-size: 15px; }
+.banco summary { cursor: pointer; color: #10776e; }
+.banco details p, .banco .list-main h3 { white-space: pre-wrap; }
+.banco details p { margin: 8px 0 0; color: #40506b; font-size: 13px; }
+.banco-meta, .banco-acciones, .banco-paginacion {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: #576980; font-size: 12px;
+}
+.banco-acciones { align-self: center; }
+.banco-acciones .btn { min-height: 38px; padding: 8px 13px; }
+.banco-paginacion { justify-content: center; margin: 20px 0; gap: 18px; }
+.banco .panel-card label:first-of-type { margin-top: 0; }
+.banco .panel-card .field { font-size: 14px; }
+@media (max-width: 710px) {
+    .banco .list-row { flex-direction: column; padding: 18px; }
+    .banco-acciones { align-self: flex-start; }
+    .banco .toolbar .field { flex: 1; }
+    .banco .form-actions .btn { flex: 1; }
+}
